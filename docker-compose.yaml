@@ -1,0 +1,28 @@
+version: '3'
+services:
+  nginx:
+    image: openresty/openresty:1.21.4.1-7-jammy
+    ports:
+      - 8080:80
+    volumes:
+      - ./nginx1.conf:/usr/local/openresty/nginx/conf/nginx.conf
+      - ./cache.lua:/usr/local/openresty/nginx/conf/cache.lua
+      - ./util.lua:/usr/local/openresty/nginx/conf/util.lua
+      - ./split.lua:/usr/local/openresty/nginx/conf/split.lua
+    env_file:
+      - .env
+    environment:
+      - REDIS_HOST=${REDIS_HOST}
+      - REDIS_PORT=${REDIS_PORT}
+      - REDIS_SSL=${REDIS_SSL}
+      - REDIS_SSL_VERIFY=${REDIS_SSL_VERIFY}
+      - REDIS_DATABASE=${REDIS_DATABASE}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - NAMESPACE=${NAMESPACE}
+      - SYSTEM_API_HOST=${SYSTEM_API_HOST}
+      - APPDEV_STS_SYSTEM_API_CONTEXT_PATH=${APPDEV_STS_SYSTEM_API_CONTEXT_PATH}
+      - ENABLE_ROUTING_KEY=${ENABLE_ROUTING_KEY}
+      - EGRESS_GW_SVC=${EGRESS_GW_SVC}
+  upstream-service:
+    image: cakebakery/request-info:v2
+    command: -pretty -logH -logB
